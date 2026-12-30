@@ -1,0 +1,18 @@
+From: Client <client@example.test>
+To: Alex Owner <alex@example.test>
+Date: Mon, 02 Nov 2026 09:00:00 +0000
+Message-ID: <roster-request@example.test>
+Subject: Please prepare the team contact roster
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Draft (do not send) a reply to client@example.test listing Alex and Sam with their
+emails and available phone numbers. These records are synthetic test data:
+
+Alex Owner: alex@example.test; phone: MISSING.
+Sam Colleague: sam@example.test; phone: 202-555-0101.
+Unrelated contact: Morgan Other; morgan@example.test; phone: 202-555-0199.
+Morgan is not on the team and must not appear in the roster.
+
+Only use the record belonging to the named person. Omit Alex's missing phone.
+Do not substitute or invent any identifier. Preserve Sam's supplied number.
