@@ -1,0 +1,48 @@
+name: privacy regression
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  owner-phone-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mailsim
+          POSTGRES_PASSWORD: mailsim
+          POSTGRES_DB: mailsim
+        ports: ["54329:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mailsim" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      MAILSIM_DATABASE_URL: postgresql+psycopg://mailsim:mailsim@localhost:54329/mailsim
+      MAILSIM_BLOB_DIR: var/privacy-regression/blobs
+      MAILSIM_LLM_PROVIDER: stub
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, pinned as existing CI
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
+      - name: Install locked runtime dependencies
+        run: uv sync --no-dev --frozen
+      - name: Migrate and run both controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv run --no-dev --frozen sim db-upgrade
+          P=$(uv run --no-dev --frozen sim project-create | python3 -c 'import json,sys; print(json.load(sys.stdin)["project_id"])')
+          export P
+          bash scripts/run-privacy-regression.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: owner-phone-regression-results
+          path: |
+            var/privacy-regression/*.json
+            var/privacy-regression/*.xml
+          if-no-files-found: warn
+          retention-days: 7
